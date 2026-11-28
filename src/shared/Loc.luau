@@ -251,6 +251,8 @@ local TEMPLATES: { { string } } = {
 		"Bought a Spirit Egg for {}. Hatch it in Spirits",
 		"スピリットの卵を {1} コインで買ったよ。スピリットでかえそう",
 	},
+	-- after the egg line: this one would also match it
+	{ "Bought {} for {}", "{1}を {2} コインで買ったよ" },
 	{ "Instant Grow! The plant is ripe", "インスタント成長！ 植物が実ったよ" },
 	{ "Buy Spirit Egg  {}   (you have {})", "スピリットの卵を買う  {1}   (持っている: {2})" },
 	{ "Egg hatches into: {}", "卵から生まれる: {1}" },
