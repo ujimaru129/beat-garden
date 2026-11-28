@@ -1,0 +1,678 @@
+<title>Beat Garden プレイガイド</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a game-manual booklet. Washi header, a sticky chapter strip, then chapters of text + screenshots in phone frames.
+   Colours from src/shared/Palette.luau: pastel day (Washi / Sakura / Fuji) in light mode, neon night (Yoru purple) in dark mode. */
+:root{
+  --sky:#FFF8F0; --paper:#ffffff; --ink:#3B3346; --muted:#6f6380;
+  --accent:#D63C8A; --deep:#6B45B8; --hi:#A86BFF; --line:#F0DCE8; --chip:#FCE6F0;
+  --gold:#B8860B; --warn:#c2410c; --warnbg:#fff3e8; --rare:#8A55E0; --frame:#231E45;
+  --display:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  --body:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sky:#14112B; --paper:#1E1940; --ink:#FFF8F0; --muted:#BDB2DA;
+  --accent:#FF4FA3; --deep:#D8C8F0; --hi:#3DFFB0; --line:#362D66; --chip:#2A2258;
+  --gold:#FFE14D; --warn:#ffa36b; --warnbg:#2b1e2a; --rare:#B98CFF; --frame:#0B0820; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sky:#14112B; --paper:#1E1940; --ink:#FFF8F0; --muted:#BDB2DA;
+  --accent:#FF4FA3; --deep:#D8C8F0; --hi:#3DFFB0; --line:#362D66; --chip:#2A2258;
+  --gold:#FFE14D; --warn:#ffa36b; --warnbg:#2b1e2a; --rare:#B98CFF; --frame:#0B0820; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.8;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.35;text-wrap:balance;margin:0}
+h2{font-size:1.6rem;color:var(--deep);display:flex;gap:.6rem;align-items:baseline}
+h2 .no{font-family:var(--mono);font-size:.85rem;color:var(--accent);background:var(--chip);border-radius:6px;padding:.05rem .45rem}
+h3{font-size:1.12rem;margin-top:.4rem}
+p{margin:0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+
+/* header */
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap{padding-block:40px 28px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+header h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;color:var(--deep);margin:.3rem 0 .6rem}
+header h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:34em}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{font-size:.78rem;background:var(--chip);color:var(--deep);border-radius:999px;padding:.15rem .7rem;font-weight:500}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+
+/* chapter strip */
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.toc a{flex:none;text-decoration:none;font-size:.8rem;color:var(--ink);padding:.2rem .65rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--chip);outline:none}
+
+main .wrap{display:flex;flex-direction:column;gap:56px;padding-block:40px 80px}
+section{display:flex;flex-direction:column;gap:18px;scroll-margin-top:60px}
+.intro{color:var(--muted);max-width:44em}
+
+/* phone frame screenshots */
+.shot{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.shot img{display:block;width:100%;height:auto;border-radius:18px;border:4px solid var(--frame);background:var(--frame)}
+.shot figcaption{font-size:.82rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card h3{margin-top:0;margin-bottom:6px}
+ol.steps,ul.list{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.callouts{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.callouts li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-size:.78rem;display:grid;place-items:center;margin-top:3px}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:700;font-size:.76rem;color:var(--muted);background:var(--chip);letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+td.wrapcell{white-space:normal;min-width:14em}
+.r-Common{color:var(--muted)} .r-Uncommon{color:#1f9d6b} .r-Rare{color:#2B8CCF} .r-Epic{color:var(--rare)} .r-Legendary{color:var(--gold);font-weight:700}
+.new{font-size:.66rem;font-weight:700;background:var(--accent);color:#fff;border-radius:5px;padding:0 .35rem;margin-left:6px;vertical-align:1px}
+
+/* formula & notes */
+.formula{font-family:var(--mono);font-size:.85rem;background:var(--chip);color:var(--deep);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+.note{background:var(--warnbg);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:.88rem;border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.note b{color:var(--warn)}
+.news{background:var(--paper);border:2px solid var(--accent);border-radius:14px;padding:16px 20px}
+.news h3{margin:0 0 6px;color:var(--accent)}
+
+/* loop diagram */
+.loop svg{width:100%;height:auto;display:block}
+.loop text{font-family:var(--display);fill:var(--ink)}
+.loop .sub{font-family:var(--body);fill:var(--muted);font-size:12px}
+
+/* lane diagram */
+.lane svg{width:100%;height:auto;max-width:520px;display:block}
+.lane text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+
+.todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.todo .card{padding:14px 16px}
+.tag{font-size:.7rem;font-weight:700;border-radius:6px;padding:.05rem .4rem;margin-right:6px;background:var(--warnbg);color:var(--warn)}
+footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+footer .wrap{padding-block:20px}
+@media (max-width:760px){
+  header .wrap{grid-template-columns:1fr}
+  .grid2,.grid3,.split,.todo{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div>
+      <div class="kicker">Player Guide &amp; Spec · BEAT WORKS #1</div>
+      <h1>BEAT <span>GARDEN</span><br>プレイガイド</h1>
+      <p class="lead">音のタネを植えて、リズムで世話をして、庭いっぱいに実をならせるゲーム。植物に近づいて1曲リズムゲームを遊ぶと、早く育って、めずらしい「変異」の実ができやすくなります。このページは、いまのゲームの遊び方と数値を、チームで共有するためのまとめです。</p>
+      <div class="meta">
+        <span class="pill">2026-11-27 時点</span>
+        <span class="pill">Roblox / スマホ・タブレット・PC</span>
+        <span class="pill">昼＝パステル・夜＝ネオン</span>
+      </div>
+    </div>
+    <figure class="shot">
+      <img src="img/hud.jpg" alt="昼の庭。区画の上にプレイヤーが立ち、右に日本語のメニューボタンが並ぶ">
+      <figcaption>昼の庭（日本語の端末）。宣伝動画から切り出した画面です。</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="もくじ">
+  <div class="wrap">
+    <a href="#news">最近の変更</a><a href="#screen">画面</a><a href="#loop">遊び方</a><a href="#rhythm">リズム</a><a href="#seeds">タネと実</a><a href="#level">レベル・区画</a><a href="#spirits">スピリット</a><a href="#park">パーク</a><a href="#events">時間</a><a href="#social">ランキング・交換</a><a href="#shop">ショップ</a><a href="#safety">安全面</a><a href="#todo">未完成</a><a href="#team">チーム</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- 0 最近の変更 -->
+<section id="news">
+  <div class="news">
+    <h3>最近の変更（2026-11-26〜27）</h3>
+    <ul class="list" style="font-size:.88rem">
+      <li><b>メニューが「ランキング風の表」になりました。</b>ショップ・卵の確率・マーケット・図鑑・スピリット・目標とデイリーミッション・パーク・植えるタネ・交換。色は Beat Garden の昼（パステル）と夜（ネオン）に合わせて変わります。</li>
+      <li><b>日本語の端末では、名前も日本語に。</b>タネ・スピリット・レア度・ジャンル・Robux の商品（成長スプリンクラー／インスタント成長／成長2倍パス）。変異の名前（Film・Vapor・Golden Hour）と曲選びの画面は英語のままです。</li>
+      <li><b>リズムの途中で昼と夜が切り替わらなくなりました。</b>始めたときの明るさのまま最後まで遊べます。</li>
+      <li><b>日本語の端末は、Roblox の自動翻訳から外しました。</b>ゲームが自分で出す日本語を、そのまま見せます。</li>
+      <li><b>ストアページの見出しを 🐾 SPIRIT FRIENDS に。</b>前の「BEAT SPIRITS」は、ほかの言語に自動翻訳されると「スピリットを倒す」という意味になっていたためです。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 1 画面 -->
+<section id="screen">
+  <h2><span class="no">01</span>画面の見かた</h2>
+  <div class="split">
+    <figure class="shot">
+      <img src="img/hud.jpg" alt="ゲームのメイン画面">
+      <figcaption>庭のメイン画面。下のボタンは、近くにある物で変わります（ここでは空いた区画なので「植える」）。</figcaption>
+    </figure>
+    <ol class="callouts">
+      <li><span class="dot">1</span><div><b>BPM Rush のバナー（左上）</b><br>BPM Rush のジャンルと残り時間。始まる1分前から出ます。スピリットを連れていると、そのバッジもここに出ます。</div></li>
+      <li><span class="dot">2</span><div><b>調整</b><br>音とタップのずれを測ります（下の「リズムゲーム」）。</div></li>
+      <li><span class="dot">3</span><div><b>レベルとコイン</b><br>ガーデンレベルと、持っているコイン。</div></li>
+      <li><span class="dot">4</span><div><b>メニュー</b><br>ショップ、スピリット、図鑑、ランキング、パーク（数字はまだ開けていないギフトボックスの数）。</div></li>
+      <li><span class="dot">5</span><div><b>アクションボタン（下）</b><br>タップか E キー。植える・世話する・収穫・区画を解放、などに変わります。</div></li>
+    </ol>
+  </div>
+  <div class="grid2">
+    <figure class="shot"><img src="img/hud-night.jpg" alt="夜の庭。ネオンの景色の中で「世話する」ボタンが出ている"><figcaption>夜の庭。同じボタンが、ネオンの色になります。</figcaption></figure>
+    <figure class="shot"><img src="img/island-day.jpg" alt="昼の島。風船や虹、パステルの建物"><figcaption>昼の島。8人分の領地が、真ん中の広場（スポーンとお店）のまわりに輪になって並びます。</figcaption></figure>
+  </div>
+</section>
+
+<!-- 2 ループ -->
+<section id="loop">
+  <h2><span class="no">02</span>基本の遊び方</h2>
+  <p class="intro">はじめは区画が1つ、コイン 0、さくらポップのタネが1個。最初の5ステップ（植える→世話→収穫→売る→買う）は、画面の上のチュートリアルが案内します。チュートリアルの最初の世話では、植物がすぐ実ります。植物もタネも実もなく、コインも足りないときは、さくらポップのタネがもう一度もらえるので、詰むことはありません。</p>
+  <div class="card loop">
+    <svg viewBox="0 0 900 230" role="img" aria-label="植える、世話する、育つ、収穫、売る、タネを買う、の繰り返し">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+      </defs>
+      <g stroke="var(--accent)" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+        <path d="M150 70H215"/><path d="M365 70H430"/><path d="M580 70H645"/>
+        <path d="M720 110 V150 Q720 175 695 175 H600"/>
+        <path d="M450 175H365"/>
+        <path d="M215 175 H100 Q75 175 75 150 V112"/>
+      </g>
+      <g>
+        <rect x="10" y="35" width="140" height="72" rx="16" fill="var(--chip)"/>
+        <text x="80" y="66" text-anchor="middle" font-size="19">① 植える</text>
+        <text class="sub" x="80" y="90" text-anchor="middle">空いた区画で E</text>
+
+        <rect x="215" y="35" width="150" height="72" rx="16" fill="var(--accent)"/>
+        <text x="290" y="66" text-anchor="middle" font-size="19" style="fill:#fff">② 世話する</text>
+        <text x="290" y="90" text-anchor="middle" font-size="12" style="fill:#fff;font-family:var(--body)">リズムゲーム 1曲</text>
+
+        <rect x="430" y="35" width="150" height="72" rx="16" fill="var(--chip)"/>
+        <text x="505" y="66" text-anchor="middle" font-size="19">③ 育つ</text>
+        <text class="sub" x="505" y="90" text-anchor="middle">時間＋世話のポイント</text>
+
+        <rect x="645" y="35" width="150" height="72" rx="16" fill="var(--chip)"/>
+        <text x="720" y="66" text-anchor="middle" font-size="19">④ 収穫</text>
+        <text class="sub" x="720" y="90" text-anchor="middle">実と変異が決まる</text>
+
+        <rect x="450" y="140" width="150" height="72" rx="16" fill="var(--chip)"/>
+        <text x="525" y="171" text-anchor="middle" font-size="19">⑤ 売る</text>
+        <text class="sub" x="525" y="195" text-anchor="middle">マーケットでぜんぶ売る</text>
+
+        <rect x="215" y="140" width="150" height="72" rx="16" fill="var(--chip)"/>
+        <text x="290" y="171" text-anchor="middle" font-size="19">⑥ タネを買う</text>
+        <text class="sub" x="290" y="195" text-anchor="middle">ショップ（5分で入れ替え）</text>
+      </g>
+      <text class="sub" x="820" y="200" text-anchor="end">XP・図鑑・目標の箱が少しずつたまる</text>
+    </svg>
+  </div>
+  <div class="grid3">
+    <figure class="shot"><img src="img/menu-plant.jpg" alt="植えるタネを選ぶ表" onerror="this.closest('figure').style.display='none'"><figcaption>空いた区画で「植える」。持っているタネが表で出ます（絵／タネ／持っている／植える）。</figcaption></figure>
+    <figure class="shot"><img src="img/tend.jpg" alt="植えたばかりの区画で世話するボタンが出ている"><figcaption>植えたら「世話する」でリズムゲーム。上に「さくらポップを植えたよ！世話して育てよう」。</figcaption></figure>
+    <figure class="shot"><img src="img/harvest.jpg" alt="育った植物の前で収穫ボタン"><figcaption>結実すると、ボタンが「収穫」に変わります。</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <figure class="shot"><img src="img/harvest-toast.jpg" alt="収穫したときのお知らせ"><figcaption>収穫すると、実の名前と売値のお知らせ（この動画は表のメニューより前に撮ったもので、英語のままの文です）。</figcaption></figure>
+    <figure class="shot"><img src="img/menu-market.jpg" alt="マーケットの表" onerror="this.closest('figure').style.display='none'"><figcaption>マーケット。いちばん上の「ぜんぶ売る」で、持っている実をまとめて売ります。その下は実ごとの 絵／実／数／コイン の表。</figcaption></figure>
+  </div>
+  <div class="tbl">
+    <table>
+      <tr><th>段階（ゲームの表示）</th><th class="num">育ち</th><th>できること</th></tr>
+      <tr><td>タネ</td><td class="num">0%</td><td>世話する</td></tr>
+      <tr><td>芽</td><td class="num">20%</td><td>世話する</td></tr>
+      <tr><td>若木</td><td class="num">50%</td><td>世話する</td></tr>
+      <tr><td>開花</td><td class="num">80%</td><td>世話する（まだ収穫できない）</td></tr>
+      <tr><td>結実</td><td class="num">100%</td><td>収穫する</td></tr>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>育ち方</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>成長＝たった時間（ゲームにいない間も進む）＋世話のポイント（秒）。</li>
+        <li>同じ株は 30 秒あけると、また世話できます。結実した株は世話できません。</li>
+        <li>世話できる距離は 32 スタッドまで（サーバーで確認）。</li>
+        <li>ほかの人の植物は見えますが、さわれません（「これはあなたの植物ではありません」）。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>新鮮さと売値</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>結実してから 600 秒（10分）は新鮮。そのあと 1,200 秒（20分）かけて、重さ（＝売値）が半分まで下がります。ボタンも「収穫（熟しすぎ）」になります。</li>
+        <li>熟しすぎの実は、自分の色のまま黒っぽくなります。</li>
+        <li>売るのはマーケットの NPC のそば（サーバーは 30 スタッドまで許可）。</li>
+        <li>カバンに入る実は 500 個まで。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 リズム -->
+<section id="rhythm">
+  <h2><span class="no">03</span>リズムゲーム（世話）</h2>
+  <p class="intro">曲を選ぶ → 難易度を選ぶ → 1曲プレイ（約1分半）→ リザルト。タネの好きなジャンルの曲は一覧の先頭に並び、「♥ ボーナス」が付きます。曲選びの画面は英語のままです（曲名とジャンル）。</p>
+  <div class="grid2">
+    <figure class="shot"><img src="img/song-select.jpg" alt="曲選択画面"><figcaption>曲を選ぼう。左が曲の一覧（ジャンルと BPM）、右にジャケットと「PLAY」。</figcaption></figure>
+    <figure class="shot"><img src="img/difficulty.jpg" alt="難易度の選択"><figcaption>難易度は Easy / Normal / Hard / Expert の4つ。</figcaption></figure>
+    <figure class="shot"><img src="img/lane-day.jpg" alt="昼の3Dリズムレーン"><figcaption>昼のレーン。4本のレーンは左から ピンク●・水色▲・黄色■・ミント◆。色だけでなく形でも見分けられます。</figcaption></figure>
+    <figure class="shot"><img src="img/result.jpg" alt="リザルト画面"><figcaption>リザルト。ランク、スコア、判定の数、最大コンボ、増えた成長・育ち具合・XP。好きなジャンルの曲なら「♥ お気に入りの曲！」。</figcaption></figure>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>操作</h3>
+      <div class="tbl" style="border:0">
+        <table>
+          <tr><th>入力</th><th>レーン 1〜4</th></tr>
+          <tr><td>キーボード</td><td class="mono">D / F / J / K</td></tr>
+          <tr><td>ゲームパッド</td><td class="mono">L2 / L1 / R1 / R2</td></tr>
+          <tr><td>タッチ・マウス</td><td>画面下の4つのボタン</td></tr>
+        </table>
+      </div>
+      <h3 style="margin-top:14px">調整（キャリブレーション）</h3>
+      <p style="font-size:.86rem">「調整」を押すと、クリック音が鳴ります（BPM 100、4拍の準備のあと16拍）。音に合わせて画面のどこでもタップ（PC は Space でも可）。8回以上数えられたら、ずれの中央の値を保存します（-100〜+300ms）。</p>
+    </div>
+    <div class="card lane">
+      <h3>判定の幅（全難易度共通）</h3>
+      <svg viewBox="0 0 520 120" role="img" aria-label="Perfect は前後45ミリ秒、Great は90、Good は135、それより外は Miss">
+        <rect x="10" y="30" width="500" height="44" rx="8" fill="var(--chip)"/>
+        <rect x="95" y="30" width="330" height="44" fill="color-mix(in srgb,var(--accent) 25%,transparent)"/>
+        <rect x="150" y="30" width="220" height="44" fill="color-mix(in srgb,var(--accent) 50%,transparent)"/>
+        <rect x="205" y="30" width="110" height="44" fill="var(--accent)"/>
+        <line x1="260" y1="20" x2="260" y2="84" stroke="var(--ink)" stroke-width="2"/>
+        <text x="260" y="14" text-anchor="middle">0ms</text>
+        <text x="260" y="57" text-anchor="middle" style="fill:#fff">Perfect</text>
+        <text x="177" y="57" text-anchor="middle">Great</text>
+        <text x="122" y="57" text-anchor="middle">Good</text>
+        <text x="45" y="57" text-anchor="middle">Miss</text>
+        <text x="205" y="100" text-anchor="middle">-45</text><text x="315" y="100" text-anchor="middle">+45</text>
+        <text x="150" y="114" text-anchor="middle">-90</text><text x="370" y="114" text-anchor="middle">+90</text>
+        <text x="95" y="100" text-anchor="middle">-135</text><text x="425" y="100" text-anchor="middle">+135</text>
+      </svg>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:6px">精度への重み：Perfect 1 / Great 0.7 / Good 0.4 / Miss 0。スコア＝精度×1,000,000。ランクは S 95%以上、A 90%、B 80%、C 65%、それ未満 D。判定と集計は、サーバーが計算し直します。</p>
+    </div>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <tr><th>難易度</th><th class="num">ノーツが見えている時間</th><th class="num">成長の倍率</th><th class="num">変異確率の倍率</th></tr>
+      <tr><td>Easy</td><td class="num">2,000ms</td><td class="num">×1</td><td class="num">×1</td></tr>
+      <tr><td>Normal</td><td class="num">1,500ms</td><td class="num">×1.25</td><td class="num">×1.2</td></tr>
+      <tr><td>Hard</td><td class="num">1,100ms</td><td class="num">×1.5</td><td class="num">×1.4</td></tr>
+      <tr><td>Expert</td><td class="num">900ms</td><td class="num">×1.8</td><td class="num">×1.7</td></tr>
+    </table>
+  </div>
+  <div class="formula">世話で増える成長（秒） = 150 × 精度 × 難易度の倍率 × ランクボーナス（S 1.2 / A 1.1） × 好きなジャンル 1.3 × スピリットの世話倍率</div>
+
+  <div class="grid2">
+    <figure class="shot"><img src="img/combo100.jpg" alt="100コンボの演出"><figcaption>10 コンボごとに「◯ COMBO!」の演出。</figcaption></figure>
+    <figure class="shot"><img src="img/difficulty-night.jpg" alt="夜の難易度選択"><figcaption>夜に始めると、難易度の選択もネオンの色です。</figcaption></figure>
+  </div>
+
+  <div class="card">
+    <h3>曲（14曲）</h3>
+    <div class="tbl" style="border:0">
+      <table>
+        <tr><th>曲名</th><th>ジャンル</th><th class="num">BPM</th><th class="num">長さ</th><th class="num">ノーツ数（Easy / Normal / Hard / Expert）</th></tr>
+        <tr><td>Kabuki Dance</td><td>和風</td><td class="num">150</td><td class="num">1:36</td><td class="num">144 / 243 / 361 / 393</td></tr>
+        <tr><td>Dard aur Dhamaka</td><td>ダンス</td><td class="num">148</td><td class="num">1:25</td><td class="num">124 / 191 / 249 / 362</td></tr>
+        <tr><td>Pastel Trip</td><td>ポップ</td><td class="num">99.6</td><td class="num">1:30</td><td class="num">93 / 170 / 256 / 332</td></tr>
+        <tr><td>Kamikaze</td><td>ロック</td><td class="num">149</td><td class="num">1:28</td><td class="num">111 / 153 / 203 / 264</td></tr>
+        <tr><td>Gorilla Glue</td><td>ロック</td><td class="num">163</td><td class="num">1:30</td><td class="num">123 / 230 / 391 / 406</td></tr>
+        <tr><td>Fly Me to the Saitama</td><td>ダンス</td><td class="num">150</td><td class="num">1:30</td><td class="num">134 / 220 / 318 / 390</td></tr>
+        <tr><td>Metropolitan Expressway</td><td>ダンス</td><td class="num">152</td><td class="num">1:29</td><td class="num">136 / 226 / 364 / 377</td></tr>
+        <tr><td>Naniwa March</td><td>和風</td><td class="num">144</td><td class="num">1:30</td><td class="num">129 / 245 / 349 / 352</td></tr>
+        <tr><td>Blue Samurai</td><td>和風</td><td class="num">177</td><td class="num">1:30</td><td class="num">106 / 223 / 341 / 406</td></tr>
+        <tr><td>Shinjuku Deep Romance</td><td>ポップ</td><td class="num">133</td><td class="num">1:30</td><td class="num">118 / 223 / 296 / 324</td></tr>
+        <tr><td>YOKOHAMA STARS</td><td>ポップ</td><td class="num">175</td><td class="num">1:30</td><td class="num">116 / 240 / 404 / 440</td></tr>
+        <tr><td>Popping Popping</td><td>ダンス</td><td class="num">131</td><td class="num">1:30</td><td class="num">120 / 221 / 315 / 341</td></tr>
+        <tr><td>Good Morning Harajuku</td><td>ポップ</td><td class="num">133</td><td class="num">1:31</td><td class="num">124 / 231 / 332 / 354</td></tr>
+        <tr><td>Feels So Good<span class="new">NEW</span></td><td>ポップ</td><td class="num">127</td><td class="num">1:30</td><td class="num">118 / 208 / 276 / 366</td></tr>
+      </table>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-top:8px">ジャンルは4つ（ポップ5曲・ダンス4曲・和風3曲・ロック2曲）。曲は約90秒に短くした版で、1回の世話で1曲まるごと遊びます。新しい曲には、曲選びのカードに小さなピンクの「NEW」が付きます（いまは Feels So Good）。BPM は小数を四捨五入。ノーツ数は譜面データ（<span class="mono">src/shared/Songs/Data</span>）から数えました。</p>
+  </div>
+</section>
+
+<!-- 4 タネ -->
+<section id="seeds">
+  <h2><span class="no">04</span>タネ・実・変異・図鑑</h2>
+  <div class="tbl">
+    <table>
+      <tr><th>タネ</th><th>英語名</th><th class="num">解放 Lv</th><th>レア度</th><th class="num">値段</th><th class="num">育つ時間（秒）</th><th class="num">基本の売値</th><th>好きなジャンル</th></tr>
+      <tr><td>さくらポップ</td><td>Sakura Pop</td><td class="num">1</td><td class="r-Common">コモン</td><td class="num">20</td><td class="num">480</td><td class="num">30</td><td>ポップ</td></tr>
+      <tr><td>ゆずパンチ</td><td>Yuzu Punch</td><td class="num">1</td><td class="r-Common">コモン</td><td class="num">40</td><td class="num">600</td><td class="num">62</td><td>ロック</td></tr>
+      <tr><td>いちごジャム</td><td>Ichigo Jam</td><td class="num">2</td><td class="r-Common">コモン</td><td class="num">30</td><td class="num">540</td><td class="num">47</td><td>ポップ</td></tr>
+      <tr><td>ラムネフィズ</td><td>Ramune Fizz</td><td class="num">2</td><td class="r-Common">コモン</td><td class="num">55</td><td class="num">600</td><td class="num">85</td><td>ダンス</td></tr>
+      <tr><td>まっちゃビート</td><td>Matcha Beat</td><td class="num">3</td><td class="r-Uncommon">アンコモン</td><td class="num">80</td><td class="num">720</td><td class="num">110</td><td>和風</td></tr>
+      <tr><td>ぶどうベース</td><td>Budo Bass</td><td class="num">4</td><td class="r-Uncommon">アンコモン</td><td class="num">100</td><td class="num">780</td><td class="num">150</td><td>ロック</td></tr>
+      <tr><td>ももメロディ</td><td>Momo Melody</td><td class="num">5</td><td class="r-Uncommon">アンコモン</td><td class="num">130</td><td class="num">840</td><td class="num">190</td><td>ポップ</td></tr>
+      <tr><td>キウイキック</td><td>Kiwi Kick</td><td class="num">6</td><td class="r-Uncommon">アンコモン</td><td class="num">150</td><td class="num">900</td><td class="num">225</td><td>ダンス</td></tr>
+      <tr><td>そらウェーブ</td><td>Sora Wave</td><td class="num">7</td><td class="r-Rare">レア</td><td class="num">240</td><td class="num">1,200</td><td class="num">350</td><td>ダンス</td></tr>
+      <tr><td>すみれソウル</td><td>Sumire Soul</td><td class="num">8</td><td class="r-Rare">レア</td><td class="num">300</td><td class="num">1,260</td><td class="num">440</td><td>和風</td></tr>
+      <tr><td>ふじストーム</td><td>Fuji Storm</td><td class="num">10</td><td class="r-Rare">レア</td><td class="num">360</td><td class="num">1,320</td><td class="num">540</td><td>ロック</td></tr>
+      <tr><td>はなびバースト</td><td>Hanabi Burst</td><td class="num">13</td><td class="r-Epic">エピック</td><td class="num">900</td><td class="num">1,680</td><td class="num">1,700</td><td>和風</td></tr>
+      <tr><td>たいようドライブ</td><td>Taiyo Drive</td><td class="num">15</td><td class="r-Epic">エピック</td><td class="num">1,200</td><td class="num">1,800</td><td class="num">2,300</td><td>ロック</td></tr>
+      <tr><td>にじアンセム</td><td>Niji Anthem</td><td class="num">18</td><td class="r-Legendary">レジェンド</td><td class="num">3,000</td><td class="num">2,400</td><td class="num">6,000</td><td>ポップ</td></tr>
+    </table>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">ショップは 300 秒ごとに全員同時に入れ替わります。さくらポップはいつも並び、残り3枠は解放ずみのタネからレア度の重み（コモン 60 / アンコモン 25 / レア 12 / エピック 3 / レジェンド 1）で選ばれます。日本語の端末では、タネ・レア度・ジャンルが日本語（上の表の左側）、英語の端末では英語で出ます。</p>
+
+  <div class="grid2">
+    <figure class="shot"><img src="img/menu-shop.jpg" alt="ショップの表（昼）" onerror="this.closest('figure').style.display='none'"><figcaption>ショップ（昼）。絵／タネ／値段／持っている／買う の表。名前の下にレア度・好きなジャンル（♥）・マスタリーの★。表をいちばん下まで動かすと「スピリットの卵」の行と、卵の確率があります（写真は表の上の部分）。</figcaption></figure>
+    <figure class="shot"><img src="img/menu-shop-night.jpg" alt="ショップの表（夜）" onerror="this.closest('figure').style.display='none'"><figcaption>同じショップの夜の色。暗い紫の地に、ネオンのふち。</figcaption></figure>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>変異（結実した瞬間に決まる）</h3>
+      <div class="tbl" style="border:0">
+        <table>
+          <tr><th>変異</th><th class="num">売値</th><th class="num">基本の確率</th><th class="num">Perfect 連続 1 回ごと</th></tr>
+          <tr><td style="color:#E08A1E;font-weight:700">Golden Hour</td><td class="num">×3</td><td class="num">4%</td><td class="num">+0.1%</td></tr>
+          <tr><td style="color:#E0509F;font-weight:700">Vapor</td><td class="num">×2</td><td class="num">10%</td><td class="num">+0.2%</td></tr>
+          <tr><td style="color:#B08A5A;font-weight:700">Film</td><td class="num">×1.5</td><td class="num">20%</td><td class="num">+0.4%</td></tr>
+        </table>
+      </div>
+      <p style="font-size:.84rem;color:var(--muted);margin-top:8px">レアなものから順に判定。数える連続は世話の中でいちばん長いもので30まで、確率の上限は90%。難易度・好きなジャンル（×1.5）・スピリット・マスタリー・BPM Rush の倍率が掛かります。変異の名前は、日本語の端末でも英語のままです。</p>
+      <ul class="list" style="font-size:.84rem;margin-top:6px">
+        <li><b>Film</b>：色があせたような実。</li>
+        <li><b>Vapor</b>：ピンクと水色の光る玉。</li>
+        <li><b>Golden Hour</b>：金色の光る玉。</li>
+      </ul>
+      <div class="formula" style="margin-top:10px">売値 = 基本の売値 × 変異の倍率 × 重さ（0.8〜1.2 × 新鮮さ）</div>
+    </div>
+    <figure class="shot">
+      <img src="img/menu-book.jpg" alt="図鑑の表" onerror="this.closest('figure').style.display='none'">
+      <figcaption>図鑑。1行が1種類のタネで、絵／タネ／発見／ふつう・Film・Vapor・Golden Hour の4列。見つけた所に ✓、まだの所は「???」。</figcaption>
+    </figure>
+  </div>
+  <div class="card">
+    <h3>図鑑（Book）</h3>
+    <ul class="list" style="font-size:.88rem">
+      <li>14種 × 4つ（ふつう / Film / Vapor / Golden Hour）＝ 56項目。</li>
+      <li>はじめて見つけるとコイン：ふつう 10、Film 25、Vapor 50、Golden Hour 120。XP も +20。</li>
+      <li>1種の4つがそろうと、スピリットの卵が1個もらえます。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 レベル -->
+<section id="level">
+  <h2><span class="no">05</span>レベル・マスタリー・区画</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>ガーデンレベル（最大 20）</h3>
+      <div class="formula" style="white-space:normal">必要な累計 XP = 60 × (Lv − 1)<sup>1.8</sup></div>
+      <p style="font-size:.86rem;margin-top:8px">目安：Lv2 60 / Lv5 728 / Lv10 3,132 / Lv20 12,020</p>
+      <ul class="list" style="font-size:.86rem;margin-top:6px">
+        <li>世話：2 + 8 × 精度</li>
+        <li>収穫：10 / 18 / 35 / 70 / 140（コモン → レジェンド）</li>
+        <li>変異：Film +5 / Vapor +15 / Golden Hour +40</li>
+        <li>新しい図鑑項目：+20</li>
+        <li>レベルが上がると、新しいタネがショップに出ます。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>マスタリー（★最大 5）</h3>
+      <p style="font-size:.86rem">同じタネを 1 / 3 / 6 / 10 / 15 回収穫するたびに★が1つ。</p>
+      <ul class="list" style="font-size:.86rem;margin-top:6px">
+        <li>★1つで育つ時間 −4%（★5で 80%。植えたときに決まる）</li>
+        <li>★1つで変異 +6%（★5で +30%）</li>
+        <li>★1つで植物が 1 割大きく</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>区画（最大 10＋2）</h3>
+      <p style="font-size:.86rem">1つめは無料。あとはコインで順番に解放します。</p>
+      <div class="tbl" style="border:0;margin-top:6px">
+        <table>
+          <tr><td>2番</td><td class="num">400</td><td>3番</td><td class="num">1,000</td></tr>
+          <tr><td>4番</td><td class="num">2,500</td><td>5番</td><td class="num">6,000</td></tr>
+          <tr><td>6番</td><td class="num">14,000</td><td>7番</td><td class="num">30,000</td></tr>
+          <tr><td>8番</td><td class="num">65,000</td><td>9番</td><td class="num">140,000</td></tr>
+          <tr><td>10番</td><td class="num">300,000</td><td>Plot Pass</td><td class="num">+2</td></tr>
+        </table>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:6px">1サーバーに8人分の領地。番号が上がるほど区画の見た目が豪華になります（5段階。Plot Pass の2つは金色）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 スピリット -->
+<section id="spirits">
+  <h2><span class="no">06</span>ビートスピリット</h2>
+  <p class="intro">ヘッドホンをつけた相棒。卵からかえして、1匹を装備します。装備中のスピリットはプレイヤーについて歩き、育てている途中の植物をぜんぶ、一定の間隔で自動で世話します。装備していないスピリットは、なかよしの順に最大8匹が庭を歩き回ります。</p>
+  <div class="split">
+    <figure class="shot">
+      <img src="img/menu-spirits.jpg" alt="スピリットの表" onerror="this.closest('figure').style.display='none'">
+      <figcaption>スピリット画面。絵／スピリット／レベル／なかよし／効果 の表。同じ種類でもレベルが違えば別の行。連れている子は「装備中」。</figcaption>
+    </figure>
+    <div class="card">
+      <h3>育て方</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li><b>卵</b>：ショップで 150 コイン。図鑑の1種コンプリートでも1個。持てるのは100匹まで。卵は Robux では買えません。</li>
+        <li><b>なでる</b>：同じ子は 1.2 秒に1回、なかよし +1。0 / 8 / 25 / 60 / 120 でハートが Lv1〜5。</li>
+        <li><b>名前</b>：決まった20個から選ぶ（モモ、クロ、シロ、ポチ、ビート、エコー、ミント…）。自由入力はありません。</li>
+        <li><b>レベル</b>：装備中に世話をすると XP（約2〜9）。Lv1〜10 で、1つ上がるごとに 0.2 倍大きく。Lv3 / 6 / 10 で特性を1つ抽選（ひかる、きらきら、おおきい、リボン、はね、にじいろ。乗り物は1つまで：くものりもの、ふうせん、スケボー）。</li>
+        <li>なかよし・レベル・特性は見た目だけで、効果は変わりません。リズム中は、レーンの脇でビートに合わせて跳ねて応援します。</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="shot">
+    <img src="img/spirit-levelup.jpg" alt="夜の庭で、はねの生えたもちが大きくなっている">
+    <figcaption>もちが Lv10 になり、新しい姿「はね」がついたところ（夜。英語の端末で撮った動画なので、ボタンは英語）。</figcaption>
+  </figure>
+
+  <h3>スピリット一覧（全10種）</h3>
+  <p class="intro" style="margin-top:0">確率は卵を1個かえしたときに出る割合（ショップの表に、確率ごとに1行で出ます。例：「各 12%：ぽん、こけ」）。「自動の世話」は、装備中に植物をひとりで世話する間隔と、増える成長（秒）。効果は装備中の1匹だけに効きます。</p>
+  <div class="tbl">
+    <table>
+      <tr><th>スピリット</th><th>英語名</th><th class="num">確率</th><th>自動の世話</th><th>効果</th></tr>
+      <tr><td>もち</td><td>Mochi</td><td class="num">24%</td><td>45秒ごとに +8</td><td>—</td></tr>
+      <tr><td>きつね</td><td>Kitsune</td><td class="num">14%</td><td>60秒ごとに +6</td><td>変異率 ×1.3</td></tr>
+      <tr><td>ぽん</td><td>Pon</td><td class="num">12%</td><td>60秒ごとに +6</td><td>売値 ×1.1</td></tr>
+      <tr><td>こけ</td><td>Koke</td><td class="num">12%</td><td>60秒ごとに +6</td><td>新鮮な時間 ×2</td></tr>
+      <tr><td>はる</td><td>Haru</td><td class="num">10%</td><td>60秒ごとに +6</td><td>自分の世話の成長 ×1.2</td></tr>
+      <tr><td>あめ</td><td>Ame</td><td class="num">9%</td><td>45秒ごとに +14</td><td>—（自動の世話が強い）</td></tr>
+      <tr><td>ぽこ</td><td>Poko</td><td class="num">8%</td><td>60秒ごとに +6</td><td>図鑑コイン ×2</td></tr>
+      <tr><td>みみ</td><td>Mimi</td><td class="num">6%</td><td>30秒ごとに +5</td><td>—（自動の世話がこまめ）</td></tr>
+      <tr><td>ほし</td><td>Hoshi</td><td class="num">3%</td><td>45秒ごとに +8</td><td>変異率 ×1.15・売値 ×1.05・新鮮 ×1.5</td></tr>
+      <tr><td>よる</td><td>Yoru</td><td class="num">2%</td><td>60秒ごとに +6</td><td>変異率 ×1.5</td></tr>
+    </table>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">日本語の端末では、スピリットの名前が日本語（もち、きつね…）で出ます。</p>
+</section>
+
+<!-- 7 パーク -->
+<section id="park">
+  <h2><span class="no">07</span>パーク・目標・デイリー</h2>
+  <div class="split">
+    <figure class="shot">
+      <img src="img/menu-park.jpg" alt="パークの表" onerror="this.closest('figure').style.display='none'">
+      <figcaption>パーク画面。上に置き場所（区画）の行、その下にギフトボックス、デイリーミッション、目標の表。目標は 目標／進み具合／ごほうび、ミッションは ミッション／進み具合／ごほうび。達成した行は「達成」。</figcaption>
+    </figure>
+    <div class="card">
+      <h3>ギフトボックスとアトラクション</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>箱は、目標・デイリーでもらえます（最大99個）。Robux では売りません。</li>
+        <li>アトラクションは17種 × 5色（Sakura・Sora・Yuzu・Matcha、まれに Rainbow）＝ 85個。箱からは、まだ持っていない物だけが出ます。</li>
+        <li>地上（10種）：噴水、メリーゴーラウンド、コーヒーカップ、観覧車、ビートステージ、花火台、海賊船、ドロップタワー、ロケットスピナー、キャンディ屋台。</li>
+        <li>空（7種）：空中ブランコ、空中ジェットコースター、風船の束、提灯のつなぎ、熱気球、星のモビール、折り鶴。</li>
+        <li>置き場所は 地上1〜3 と 空1〜3（Lv3 / 6 / 8 / 11 / 14 / 17 で開く）。区画をタップ → アイテムをタップで置きます。ほかのプレイヤーからも見えます。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>目標（28個・1つごとに箱1つ）</h3>
+      <p style="font-size:.86rem">収穫 1〜200、リズムのプレイ 3〜50、コンボ 30〜100、図鑑 5〜30、スピリット 1〜5匹、なでる 10〜200、なかよし Lv3・5、ガーデンレベル 5〜20。</p>
+    </div>
+    <div class="card">
+      <h3>デイリー（日本時間 0 時で切り替え）</h3>
+      <ul class="list" style="font-size:.86rem">
+        <li>ログインボーナス：(100 + 30×Lv) × (0.85 + 0.15×連続日数〈最大7〉)。7日ごとに箱1つ。</li>
+        <li>ミッションは1日3つ（その日は全員同じ。収穫・リズム・Perfect・なでる から別々の3つ。なでるはスピリットがいる人だけ）。1つにつき 60 + 15×Lv コイン、3つ全部で箱1つ。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 イベント -->
+<section id="events">
+  <h2><span class="no">08</span>時間で変わること</h2>
+  <div class="card" style="padding:16px 18px">
+    <svg viewBox="0 0 720 96" role="img" aria-label="毎時、20分から30分が BPM Rush、40分から60分が夜" style="width:100%;height:auto;display:block">
+      <rect x="20" y="30" width="680" height="30" rx="8" fill="var(--chip)"/>
+      <rect x="246.7" y="30" width="113.3" height="30" fill="var(--accent)"/>
+      <rect x="473.3" y="30" width="226.7" height="30" fill="#231E45"/>
+      <text x="303" y="50" text-anchor="middle" font-size="13" style="font-family:var(--display);fill:#fff">BPM Rush</text>
+      <text x="587" y="50" text-anchor="middle" font-size="13" style="font-family:var(--display);fill:#FFF8F0">夜（ネオン）</text>
+      <text x="133" y="50" text-anchor="middle" font-size="13" style="font-family:var(--display);fill:var(--ink)">昼（パステル）</text>
+      <g font-size="11" style="font-family:var(--mono);fill:var(--muted)">
+        <text x="20" y="80" text-anchor="middle">:00</text><text x="246.7" y="80" text-anchor="middle">:20</text><text x="360" y="80" text-anchor="middle">:30</text><text x="473.3" y="80" text-anchor="middle">:40</text><text x="700" y="80" text-anchor="middle">:60</text>
+      </g>
+      <text x="20" y="18" font-size="12" style="font-family:var(--body);fill:var(--muted)">毎時くり返す1時間（どのサーバーも同じ時計）</text>
+    </svg>
+  </div>
+  <div class="grid2">
+    <figure class="shot"><img src="img/lane-day.jpg" alt="昼のレーン"><figcaption>昼のレーン（パステル）。</figcaption></figure>
+    <figure class="shot"><img src="img/lane-night.jpg" alt="夜のレーン"><figcaption>夜のレーン（ネオン）。</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>BPM Rush（毎時 20〜30分）</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>1時間ごとにジャンルが順番に変わります（ポップ → 和風 → ダンス → ロック → …）。どのサーバーでも同じジャンルです。</li>
+        <li>始まる60秒前から、画面左上のバナーでジャンルが分かります。</li>
+        <li>そのジャンルが好きなタネは、変異の確率が ×1.6（結実した瞬間に Rush 中かどうかで決まる）。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>夜（毎時 40〜60分）</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>空が暗い紫になり、景色とメニューがネオンの色に。植物がビートに合わせて光ります。切り替えは約5秒かけてゆっくり。</li>
+        <li>夜は見た目だけで、ルールは変わりません（夜の遊び「Night Heist」はまだ作っていません）。</li>
+        <li><b>リズムの途中で昼から夜（夜から昼）になっても、そのリズムが終わるまでは始めたときの明るさのまま。</b>終わるとすぐに切り替わります（2026-11-26）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 ソーシャル -->
+<section id="social">
+  <h2><span class="no">09</span>ランキング・交換</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>ランキング</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>2つ：<b>ガーデンレベル</b>（同じレベルなら XP の多い順）と<b>図鑑の数</b>。上位50人。タップで切り替え。</li>
+        <li>表示はユーザー名だけ。自分の行は黄色。</li>
+        <li>書き込みは1人1分に1回まで、表示は2分ごとに更新。数分たってから順位が出ます。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>交換</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>相手のキャラの「交換」から申し込み（40スタッド以内、有効30秒）。両方ともチュートリアルを終えていること。</li>
+        <li>出す物を選ぶ → 両方「準備OK」 → 両方「交換を確定」→ サーバーが確かめてから一度に入れ替え。中身を変えると、準備OK は外れます。</li>
+        <li>出せるのは実・タネ・スピリット（それぞれ30まで）。お互いの推定価値をコインで表示。履歴はサーバーに残ります。</li>
+        <li>交換の画面も、ほかのメニューと同じ表の形になりました（2026-11-27）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 ショップ -->
+<section id="shop">
+  <h2><span class="no">10</span>ショップ（Robux）</h2>
+  <p class="intro">Robux の商品は、ショップの表のいちばん下「Robux のおまけ：時間の節約と、ちょっとした運のプラス」にまとめてあります。どれも時間を節約するだけで、確率は変えません。コインと卵は Robux で買えません。</p>
+  <div class="tbl">
+    <table>
+      <tr><th>商品（日本語の端末）</th><th>英語名</th><th>種類</th><th class="num">価格</th><th>効果</th></tr>
+      <tr><td>成長2倍パス</td><td>Double Growth</td><td>ゲームパス</td><td class="num">199 R$</td><td>植物が2倍の速さで育つ（ずっと）</td></tr>
+      <tr><td>インスタント成長</td><td>Instant Grow</td><td>開発者商品</td><td class="num">25 R$</td><td>最後に世話した植物が、すぐ実る</td></tr>
+      <tr><td>ショップの品ぞろえを入れ替える</td><td>Restock</td><td>開発者商品</td><td class="num">39 R$</td><td>自分だけのタネの在庫に入れ替え（次のふつうの入れ替えまで）</td></tr>
+      <tr><td>成長スプリンクラー</td><td>Growth Sprinkler</td><td>開発者商品</td><td class="num">49 R$</td><td>10分間、育てている植物がぜんぶ3倍の速さで育つ</td></tr>
+      <tr><td>Plot Pass</td><td>Plot Pass</td><td>ゲームパス</td><td class="num">199 R$ ※</td><td>金の区画 +2（コインの区画10個に追加）</td></tr>
+    </table>
+  </div>
+  <p style="font-size:.85rem;color:var(--muted)">価格はゲーム内の表示用の値で、実際の請求は Roblox の価格です。※ Plot Pass の価格はコードになく、<span class="mono">docs/progression.md</span> の仮価格です。Plot Pass は、金の区画の「解放」ボタンから買います。購入は購入 ID を覚えて、二重に付与しません。</p>
+</section>
+
+<!-- 11 安全 -->
+<section id="safety">
+  <h2><span class="no">11</span>子ども向けの配慮</h2>
+  <div class="grid2">
+    <div class="card"><ul class="list" style="font-size:.88rem">
+      <li>自由に文字を入れる欄はありません。スピリットの名前も決まったリストから選びます。</li>
+      <li>ゲーム内で表示する他人の文字は、ユーザー名だけ。</li>
+      <li>交換は2段階の確定と推定価値の表示で、だまされにくくしています。</li>
+      <li>日本語の端末では、ゲームの日本語を Roblox の自動翻訳にかけません（へんな訳が出ないように）。</li>
+    </ul></div>
+    <div class="card"><ul class="list" style="font-size:.88rem">
+      <li>Robux で買うランダムな物はありません。卵はコインで買い、確率はショップの表に1行ずつ全部出します。</li>
+      <li>ギフトボックスは目標とデイリーだけでもらえます（Robux で売らない）。</li>
+      <li>Robux で手に入れた物は、交換に出せません。</li>
+      <li>数値はすべてサーバーが決めます。リクエストは1人あたり毎秒10回まで（まとめて30回まで）。</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 12 未完成 -->
+<section id="todo">
+  <h2><span class="no">12</span>未完成・確認待ち</h2>
+  <div class="todo">
+    <div class="card"><span class="tag">画面</span>このページの動画の画面は、メニューが表になる前に撮ったものです。表のメニュー（ショップ・図鑑・スピリット・植える・パーク・マーケット）の絵は、Studio で撮った別の写真を入れています。写真がまだない所は、表示されません。</div>
+    <div class="card"><span class="tag">機能</span>Night Heist（夜に、ほかの庭の実をリズムで少しもらう遊び）は v1.1 の予定で、まだ作っていません。いまの夜は見た目だけです。</div>
+    <div class="card"><span class="tag">ストア</span>説明文の見出しは、Creator Hub の英語の文と <span class="mono">docs/store-page.md</span> の両方で 🐾 SPIRIT FRIENDS に直しました（11/26）。ほかの言語の自動翻訳は1日ほどでやり直されるので、まだ変わっていない言語がないか、あとで確認します。</div>
+    <div class="card"><span class="tag">課金</span>Plot Pass の価格と説明が意図どおりかは、Creator Hub で確認待ち。商品の購入画面に出る日本語の名前（Creator Hub 側）は未確認です。</div>
+    <div class="card"><span class="tag">確認</span>公開版での確認が残っている項目：2〜3人での保存・購入・ランキング、低めのスマホでの Hard の重さ（Metropolitan Expressway の Hard は特に重い曲）、夜の見た目の重さ、Naniwa March・Fly Me to the Saitama・Gorilla Glue の音とノーツのずれ。</div>
+    <div class="card"><span class="tag">数値</span>タネ・変異・スピリット・ショップなどの数値は初期値。遊んだデータを見て調整します。Orange Beach は譜面はありますが、曲の一覧には入っていません。</div>
+  </div>
+  <div class="note"><b>このページについて：</b>数値はコード（<span class="mono">src/shared</span>・<span class="mono">src/server</span>・<span class="mono">src/client</span>）を 2026-11-27 時点で読んでまとめたものです。古い文書（README の「夜は最後の5分」、spec.md の変異 Neon / Aurora など）とちがう所は、コードに合わせました。ゲームの画面は <span class="mono">promo/final</span> の宣伝動画から切り出しています。</div>
+</section>
+
+<!-- 13 チーム -->
+<section id="team">
+  <h2><span class="no">13</span>チームで作業するには</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>ゲームの ID</h3>
+      <div class="tbl" style="border:0">
+        <table>
+          <tr><td>Universe ID</td><td class="mono">10775211209</td></tr>
+          <tr><td>Place ID</td><td class="mono">102175174776345</td></tr>
+          <tr><td>公開範囲</td><td>公開（Public）</td></tr>
+        </table>
+      </div>
+      <ul class="list" style="font-size:.88rem;margin-top:8px">
+        <li>遊ぶには：<span class="mono">roblox.com/games/102175174776345</span> を開いて「プレイ」。</li>
+        <li><b>変更をみんなに見せるには</b>：Studio で「ファイル」→「Roblox に公開」。保存（自動保存）だけでは本番に出ません。公開したあとは、入り直すと新しい版になります。</li>
+        <li>Studio の「テスト」→「プレイ」なら自分だけで試せて、課金も無料です。2〜3人のテストは「テスト」タブの「クライアントとサーバー」で。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>コードについて</h3>
+      <ul class="list" style="font-size:.88rem">
+        <li>スクリプトは GitHub のリポジトリ（<span class="mono">beat-garden</span>）が正本で、Rojo で Studio に入れています。Studio でスクリプトを直接書き換えても、次の同期で上書きされます。</li>
+        <li>つなぎ方：<span class="mono">beat-garden</span> フォルダで <span class="mono">rojo serve</span> → Studio の Rojo プラグインで Connect。</li>
+        <li><span class="mono">default.project.json</span> の <span class="mono">servePlaceIds</span> で、つながるのはこのプレース（102175174776345）だけにしています。ほかのゲームの Studio からはつながりません。</li>
+        <li>ツールは Rokit で入れます（Rojo 7.7.1 など）。テストは <span class="mono">lune run tests/run</span>。</li>
+        <li>地形・建物の見た目などだけなら、Studio だけで大丈夫です。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+<footer><div class="wrap">Beat Garden · BEAT WORKS #1 · チーム共有用のプレイガイド</div></footer>
